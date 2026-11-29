@@ -78,9 +78,11 @@ rules. See [Platform Limitations](docs/platform-limitations.md).
 ## Progressive Web App
 
 PhoneWeb is installable as a Progressive Web App when hosted over HTTPS. The
-source manifest uses relative `id`, `scope`, and `start_url` values so the same
-app remains portable across providers that host it at the domain root or under a
-path.
+source manifest uses relative `scope` and `start_url` values so the same app
+remains portable across providers that host it at the domain root or under a
+path. Its `id` is the fixed path `/mnscloud-phoneweb`: a relative `id` resolves
+against the origin, so it would give PhoneWeb the identity of every other client
+installed from the same host.
 
 Each GitHub Release ships a portable prebuilt web bundle
 (`mnscloud-phoneweb-web-v<version>.tar.gz` plus `.sha256`) built with `--base-href /`; hosts set

@@ -24,9 +24,12 @@ Production hosting must provide:
 - Correct cache behavior for `index.html` so new releases are discovered.
 - Long-lived immutable caching only for fingerprinted static assets.
 
-The manifest intentionally uses relative `id`, `scope`, and `start_url` values.
-This keeps the same build portable across root deployments and subpath
-deployments when the Flutter `--base-href` matches the hosting path.
+The manifest intentionally uses relative `scope` and `start_url` values. This
+keeps the same build portable across root deployments and subpath deployments
+when the Flutter `--base-href` matches the hosting path. The `id` is the fixed
+path `/mnscloud-phoneweb`: browsers resolve a relative `id` against the origin,
+so `"id": "."` would make PhoneWeb and any other client of the same host (POS,
+Pulse) one installed app.
 
 ## MNSCloud Webapps Build
 
