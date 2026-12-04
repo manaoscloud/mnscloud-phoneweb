@@ -140,10 +140,7 @@ const Map<String, List<String>> _translations = {
   ],
   'Auto register': ['Registrar automaticamente', 'Registrar automáticamente'],
   'Automatic': ['Automático', 'Automático'],
-  'Automatic (browser/system)': [
-    'Automático pelo navegador/sistema',
-    'Automático según el navegador/sistema',
-  ],
+  'System (Language)': ['Sistema (Idioma)', 'Sistema (Idioma)'],
   'Automatic (system)': [
     'Automático pelo sistema',
     'Automático según el sistema',

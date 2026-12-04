@@ -35,4 +35,25 @@ void main() {
     expect(label.height, lessThan(40));
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('mobile sheet clips section tiles inside the scroll area', (
+    tester,
+  ) async {
+    await _openSettings(tester, const Size(360, 760));
+
+    final surface = find.byKey(const Key('settingsSheetScrollSurface'));
+    expect(surface, findsOneWidget);
+    expect(tester.widget<Material>(surface).clipBehavior, Clip.hardEdge);
+    // The section tiles paint on the clipped surface, not on the sheet.
+    final tile = find.descendant(of: surface, matching: find.byType(ListTile));
+    expect(tile, findsWidgets);
+    expect(
+      tester.widget(
+        find.ancestor(of: tile.first, matching: find.byType(Material)).first,
+      ),
+      same(tester.widget(surface)),
+    );
+    expect(find.text('System (Language)'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

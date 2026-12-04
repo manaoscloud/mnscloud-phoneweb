@@ -2545,19 +2545,22 @@ class _PhoneWebSettingsDialogState extends State<PhoneWebSettingsDialog> {
                   ),
                   const SizedBox(height: 12),
                   Expanded(
-                    child: ListView(
-                      controller: scrollController,
-                      children: [
-                        _SettingsSectionSelector(
-                          selected: _section,
-                          onSelected: (section) =>
-                              setState(() => _section = section),
-                          compact: true,
-                        ),
-                        const SizedBox(height: 14),
-                        _buildSelectedSection(colorScheme),
-                        const SizedBox(height: 18),
-                      ],
+                    // Tiles paint their fill and border on the nearest
+                    // Material: a clipped one inside the scroll area keeps
+                    // them from sliding over the sheet header when scrolled.
+                    child: Material(
+                      key: const Key('settingsSheetScrollSurface'),
+                      type: MaterialType.transparency,
+                      clipBehavior: Clip.hardEdge,
+                      child: ListView(
+                        controller: scrollController,
+                        children: [
+                          _sectionSelector(compact: true),
+                          const SizedBox(height: 14),
+                          _buildSelectedSection(colorScheme),
+                          const SizedBox(height: 18),
+                        ],
+                      ),
                     ),
                   ),
                 ],
@@ -2580,12 +2583,7 @@ class _PhoneWebSettingsDialogState extends State<PhoneWebSettingsDialog> {
               ? Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    _SettingsSectionSelector(
-                      selected: _section,
-                      onSelected: (section) =>
-                          setState(() => _section = section),
-                      compact: true,
-                    ),
+                    _sectionSelector(compact: true),
                     const SizedBox(height: 14),
                     Flexible(child: _buildSelectedSection(colorScheme)),
                   ],
@@ -2593,14 +2591,7 @@ class _PhoneWebSettingsDialogState extends State<PhoneWebSettingsDialog> {
               : Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SizedBox(
-                      width: 220,
-                      child: _SettingsSectionSelector(
-                        selected: _section,
-                        onSelected: (section) =>
-                            setState(() => _section = section),
-                      ),
-                    ),
+                    SizedBox(width: 220, child: _sectionSelector()),
                     const SizedBox(width: 18),
                     Expanded(child: _buildSelectedSection(colorScheme)),
                   ],
@@ -2615,6 +2606,12 @@ class _PhoneWebSettingsDialogState extends State<PhoneWebSettingsDialog> {
       ],
     );
   }
+
+  Widget _sectionSelector({bool compact = false}) => _SettingsSectionSelector(
+    selected: _section,
+    onSelected: (section) => setState(() => _section = section),
+    compact: compact,
+  );
 
   Widget _buildSelectedSection(ColorScheme colorScheme) {
     return switch (_section) {
@@ -2788,10 +2785,7 @@ class _LanguageSettingTile extends StatelessWidget {
       items: [
         DropdownMenuItem(
           value: 'auto',
-          child: Text(
-            tr('Automatic (browser/system)'),
-            overflow: TextOverflow.ellipsis,
-          ),
+          child: Text(tr('System (Language)'), overflow: TextOverflow.ellipsis),
         ),
         const DropdownMenuItem(value: 'pt-BR', child: Text('Português (BR)')),
         const DropdownMenuItem(value: 'en-US', child: Text('English (US)')),
