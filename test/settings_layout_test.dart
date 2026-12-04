@@ -1,0 +1,38 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mnscloud_phoneweb/main.dart';
+
+Future<void> _openSettings(WidgetTester tester, Size size) async {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = size;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(const PhoneWebApp());
+  await tester.pumpAndSettle();
+  await tester.tap(find.byIcon(Icons.settings_outlined).first);
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('narrow panel stacks the language selector under its label', (
+    tester,
+  ) async {
+    await _openSettings(tester, const Size(360, 760));
+
+    expect(find.byKey(const Key('settingsLanguageStacked')), findsOneWidget);
+    final label = tester.getSize(find.text('Language'));
+    // One line of text, not one character per line.
+    expect(label.width, greaterThan(label.height));
+    expect(label.height, lessThan(40));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('wide panel keeps the language selector inline', (tester) async {
+    await _openSettings(tester, const Size(1200, 900));
+
+    expect(find.byKey(const Key('settingsLanguage')), findsOneWidget);
+    expect(find.byKey(const Key('settingsLanguageStacked')), findsNothing);
+    final label = tester.getSize(find.text('Language'));
+    expect(label.height, lessThan(40));
+    expect(tester.takeException(), isNull);
+  });
+}
