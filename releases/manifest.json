@@ -3,14 +3,14 @@
   "repository": "manaoscloud/mnscloud-phoneweb",
   "channels": {
     "stable": {
-      "version": "0.1.71",
-      "ref": "v0.1.71",
-      "releasedAt": "2026-10-26T04:46:31Z",
+      "version": "0.1.85",
+      "ref": "v0.1.85",
+      "releasedAt": "2026-12-04T14:52:40Z",
       "minimumVersion": "0.1.0",
       "artifact": {
-        "name": "mnscloud-phoneweb-web-v0.1.71.tar.gz",
-        "sha256": "71ba171cf9696964d53edba7e6c87ba5456ea2ac411c91cb3563d70bf81ea113",
-        "sizeBytes": 14224325,
+        "name": "mnscloud-phoneweb-web-v0.1.85.tar.gz",
+        "sha256": "3558f03df935eb1a41607510302e0621ff6d3aae9e578f764d78439154d8d8ab",
+        "sizeBytes": 14324907,
         "contentType": "application/gzip"
       }
     }
