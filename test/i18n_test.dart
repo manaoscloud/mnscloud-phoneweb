@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mnscloud_phoneweb/main.dart';
 import 'package:mnscloud_phoneweb/src/access/access_preferences.dart';
+import 'package:mnscloud_phoneweb/src/access/access_strings.dart';
 import 'package:mnscloud_phoneweb/src/i18n/phoneweb_strings.dart';
 
 void main() {
@@ -16,6 +17,26 @@ void main() {
     accessLocale.value = const Locale('en', 'US');
     expect(tr('Contacts'), 'Contacts');
     expect(tr('Not translated yet'), 'Not translated yet');
+  });
+
+  test('the automatic option names the language the device uses', () {
+    addTearDown(() => AccessStrings.debugDeviceLanguage = null);
+
+    AccessStrings.debugDeviceLanguage = 'pt';
+    expect(AccessStrings.systemOptionLabel(), 'Sistema (Português)');
+
+    AccessStrings.debugDeviceLanguage = 'es';
+    expect(AccessStrings.systemOptionLabel(), 'Sistema (Español)');
+
+    // Only the language in parentheses follows the device; "System" follows
+    // the language chosen for the screens.
+    accessLocale.value = const Locale('en', 'US');
+    expect(AccessStrings.systemOptionLabel(), 'System (Español)');
+
+    // An unsupported device language resolves to Portuguese, as the UI does.
+    accessLocale.value = null;
+    AccessStrings.debugDeviceLanguage = 'fr';
+    expect(AccessStrings.systemOptionLabel(), 'Sistema (Português)');
   });
 
   testWidgets('the softphone redraws in the new language', (tester) async {

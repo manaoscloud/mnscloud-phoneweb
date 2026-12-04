@@ -53,7 +53,7 @@ void main() {
       ),
       same(tester.widget(surface)),
     );
-    expect(find.text('System (Language)'), findsOneWidget);
+    expect(find.text('System (English)'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

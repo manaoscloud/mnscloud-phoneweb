@@ -8,6 +8,7 @@ import 'package:sip_ua/sip_ua.dart';
 
 import 'src/access/access_preferences.dart';
 import 'src/access/access_screen.dart';
+import 'src/access/access_strings.dart';
 import 'src/account/webrtc_account.dart';
 import 'src/audio/keypad_tone_player.dart';
 import 'src/bridge/phone_bridge.dart';
@@ -2785,7 +2786,10 @@ class _LanguageSettingTile extends StatelessWidget {
       items: [
         DropdownMenuItem(
           value: 'auto',
-          child: Text(tr('System (Language)'), overflow: TextOverflow.ellipsis),
+          child: Text(
+            AccessStrings.systemOptionLabel(),
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
         const DropdownMenuItem(value: 'pt-BR', child: Text('Português (BR)')),
         const DropdownMenuItem(value: 'en-US', child: Text('English (US)')),
