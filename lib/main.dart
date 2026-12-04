@@ -800,9 +800,8 @@ class _PhoneWebHomePageState extends State<PhoneWebHomePage> {
 
     final result = await _contactsRepository.loadContacts();
     if (!mounted) return;
-    ScaffoldMessenger.maybeOf(
-      context,
-    )?.showSnackBar(SnackBar(content: Text(result.message)));
+    ScaffoldMessenger.maybeOf(context)
+        ?.showSnackBar(SnackBar(content: Text(result.message)));
 
     setState(() {
       _contactsSyncing = false;
@@ -824,9 +823,8 @@ class _PhoneWebHomePageState extends State<PhoneWebHomePage> {
     }
     if (!mounted) return;
 
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(result.message)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(result.message)));
   }
 
   @override
@@ -1404,9 +1402,8 @@ class _AccountsBottomSheetState extends State<AccountsBottomSheet> {
                 children: [
                   Text(
                     tr('Accounts'),
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
+                    style: Theme.of(context).textTheme.titleLarge
+                        ?.copyWith(fontWeight: FontWeight.w800),
                   ),
                   const Spacer(),
                   IconButton(
@@ -1577,9 +1574,8 @@ class MobileTopBar extends StatelessWidget {
                       : currentAccount.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
+                  style: Theme.of(context).textTheme.bodyLarge
+                      ?.copyWith(color: colorScheme.onSurfaceVariant),
                 ),
               ],
             ),
@@ -2024,9 +2020,8 @@ class _MobileContactsViewState extends State<MobileContactsView> {
             children: [
               Text(
                 tr('Contacts'),
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
+                style: Theme.of(context).textTheme.headlineSmall
+                    ?.copyWith(fontWeight: FontWeight.w800),
               ),
               const Spacer(),
               IconButton(
@@ -2201,9 +2196,8 @@ class _MobileHistoryViewState extends State<MobileHistoryView> {
             children: [
               Text(
                 'Histórico',
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
+                style: Theme.of(context).textTheme.headlineSmall
+                    ?.copyWith(fontWeight: FontWeight.w800),
               ),
               const Spacer(),
               IconButton(
@@ -2293,9 +2287,8 @@ class MobileEmptyTab extends StatelessWidget {
             const SizedBox(height: 14),
             Text(
               title,
-              style: Theme.of(
-                context,
-              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+              style: Theme.of(context).textTheme.titleLarge
+                  ?.copyWith(fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 6),
             Text(
@@ -2342,9 +2335,8 @@ class AppHeader extends StatelessWidget {
           children: [
             Text(
               'MNSCloud PhoneWeb',
-              style: Theme.of(
-                context,
-              ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
+              style: Theme.of(context).textTheme.headlineSmall
+                  ?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 4),
             Text(
@@ -2510,13 +2502,16 @@ class _PhoneWebSettingsDialogState extends State<PhoneWebSettingsDialog> {
         maxChildSize: 0.96,
         expand: false,
         builder: (context, scrollController) {
-          return DecoratedBox(
-            decoration: BoxDecoration(
-              color: colorScheme.surface,
+          // A Material (not a coloured DecoratedBox) so the section tiles
+          // paint their selection and ink on it.
+          return Material(
+            color: colorScheme.surface,
+            clipBehavior: Clip.antiAlias,
+            shape: RoundedRectangleBorder(
               borderRadius: const BorderRadius.vertical(
                 top: Radius.circular(28),
               ),
-              border: Border.all(color: colorScheme.outlineVariant),
+              side: BorderSide(color: colorScheme.outlineVariant),
             ),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(18, 10, 18, 18),
@@ -2677,9 +2672,10 @@ class _SettingsSectionSelector extends StatelessWidget {
               child: ListTile(
                 dense: true,
                 selected: selected == item.$1,
-                selectedTileColor: Theme.of(
-                  context,
-                ).colorScheme.secondaryContainer.withValues(alpha: 0.5),
+                selectedTileColor: Theme.of(context)
+                    .colorScheme
+                    .secondaryContainer
+                    .withValues(alpha: 0.5),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                   side: BorderSide(
@@ -2711,9 +2707,10 @@ class _SettingsSectionSelector extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 8),
             child: ListTile(
               selected: selected == item.$1,
-              selectedTileColor: Theme.of(
-                context,
-              ).colorScheme.secondaryContainer.withValues(alpha: 0.44),
+              selectedTileColor: Theme.of(context)
+                  .colorScheme
+                  .secondaryContainer
+                  .withValues(alpha: 0.44),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
               ),
@@ -2748,55 +2745,87 @@ class _InterfaceSettingsSection extends StatelessWidget {
           title: Text(tr('Theme')),
           subtitle: Text(tr('Automatic (system)')),
         ),
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: const Icon(Icons.translate_outlined),
-          title: Text(tr('Language')),
-          subtitle: Text(
-            tr('Language of the screens; follows the device when automatic.'),
-          ),
-          trailing: DropdownButton<String>(
-            key: const Key('settingsLanguage'),
-            value: accessLocale.value?.toLanguageTag() ?? 'auto',
-            underline: const SizedBox.shrink(),
-            onChanged: (value) {
-              if (value != null) unawaited(setAccessLocale(value));
-            },
-            items: [
-              DropdownMenuItem(
-                value: 'auto',
-                child: Text(tr('Automatic (browser/system)')),
-              ),
-              const DropdownMenuItem(
-                value: 'pt-BR',
-                child: Text('Português (BR)'),
-              ),
-              const DropdownMenuItem(
-                value: 'en-US',
-                child: Text('English (US)'),
-              ),
-              const DropdownMenuItem(
-                value: 'es-ES',
-                child: Text('Español (ES)'),
-              ),
-            ],
-          ),
-        ),
+        const _LanguageSettingTile(),
         const Divider(height: 28),
         Row(
           children: [
             Expanded(
               child: Text(
                 tr('Version'),
-                style: Theme.of(
-                  context,
-                ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                style: Theme.of(context).textTheme.titleSmall
+                    ?.copyWith(fontWeight: FontWeight.w800),
               ),
             ),
             VersionBadge(versionInfo: versionInfo, onRefresh: onRefreshVersion),
           ],
         ),
       ],
+    );
+  }
+}
+
+/// Language selector of the settings screen.
+///
+/// The selector never shares a row with the title when the panel is narrow
+/// (docked PhoneWeb inside the App, phones): a trailing dropdown sizes itself
+/// to its longest item and squeezed the title to one character per line.
+class _LanguageSettingTile extends StatelessWidget {
+  const _LanguageSettingTile();
+
+  static const double _inlineMinWidth = 560;
+  static const double _inlineSelectorWidth = 240;
+
+  @override
+  Widget build(BuildContext context) {
+    final selector = DropdownButton<String>(
+      key: const Key('settingsLanguage'),
+      value: accessLocale.value?.toLanguageTag() ?? 'auto',
+      isExpanded: true,
+      underline: const SizedBox.shrink(),
+      onChanged: (value) {
+        if (value != null) unawaited(setAccessLocale(value));
+      },
+      items: [
+        DropdownMenuItem(
+          value: 'auto',
+          child: Text(
+            tr('Automatic (browser/system)'),
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        const DropdownMenuItem(value: 'pt-BR', child: Text('Português (BR)')),
+        const DropdownMenuItem(value: 'en-US', child: Text('English (US)')),
+        const DropdownMenuItem(value: 'es-ES', child: Text('Español (ES)')),
+      ],
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final inline = constraints.maxWidth >= _inlineMinWidth;
+        final tile = ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.translate_outlined),
+          title: Text(tr('Language')),
+          subtitle: Text(
+            tr('Language of the screens; follows the device when automatic.'),
+          ),
+          trailing: inline
+              ? SizedBox(width: _inlineSelectorWidth, child: selector)
+              : null,
+        );
+        if (inline) return tile;
+        return Column(
+          key: const Key('settingsLanguageStacked'),
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            tile,
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 40),
+              child: selector,
+            ),
+          ],
+        );
+      },
     );
   }
 }
@@ -2875,9 +2904,8 @@ class _DebugSettingsSection extends StatelessWidget {
             tr('{n} event(s) captured. The buffer keeps the last 600 events.'),
             {'n': voip.debugEvents.length},
           ),
-          style: Theme.of(
-            context,
-          ).textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: colorScheme.onSurfaceVariant),
         ),
         const SizedBox(height: 12),
         SizedBox(
@@ -2899,9 +2927,8 @@ class _DebugSettingsSection extends StatelessWidget {
                   scrollDirection: Axis.horizontal,
                   child: SelectableText(
                     logText,
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodySmall?.copyWith(fontFamily: 'monospace'),
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(fontFamily: 'monospace'),
                   ),
                 ),
               ),
@@ -2970,16 +2997,14 @@ class _SettingsSectionCard extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: Theme.of(
-                  context,
-                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+                style: Theme.of(context).textTheme.titleLarge
+                    ?.copyWith(fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 4),
               Text(
                 subtitle,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                ),
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: colorScheme.onSurfaceVariant),
               ),
               const SizedBox(height: 16),
               ...children,
@@ -3307,10 +3332,8 @@ class RegistrationDiagnosticBanner extends StatelessWidget {
                     : diagnostic.summary,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: color,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: color, fontWeight: FontWeight.w700),
               ),
             ),
           ],
@@ -3580,9 +3603,8 @@ class DialPad extends StatelessWidget {
           onPressed: () => onAppend(value),
           child: Text(
             value,
-            style: Theme.of(
-              context,
-            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+            style: Theme.of(context).textTheme.titleLarge
+                ?.copyWith(fontWeight: FontWeight.w700),
           ),
         );
       },
@@ -3618,9 +3640,8 @@ class ActiveCallControls extends StatelessWidget {
                 child: Text(
                   '$remote · ${voip.callState.name}',
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(fontWeight: FontWeight.w700),
                 ),
               ),
               if (voip.hasEstablishedCall) ...[
@@ -3866,9 +3887,8 @@ class CallHistoryTile extends StatelessWidget {
                     displayName,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: Theme.of(context).textTheme.bodyMedium
+                        ?.copyWith(fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 2),
                   Text(
@@ -3886,9 +3906,8 @@ class CallHistoryTile extends StatelessWidget {
                     summary,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: colorScheme.onSurfaceVariant),
                   ),
                 ],
               ),
@@ -3903,9 +3922,8 @@ class CallHistoryTile extends StatelessWidget {
                   Text(
                     _formatShortTime(entry.startedAt),
                     textAlign: TextAlign.end,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: colorScheme.onSurfaceVariant),
                   ),
                   const SizedBox(height: 8),
                   Wrap(
@@ -4358,9 +4376,8 @@ class _ContactDialogState extends State<ContactDialog> {
                   widget.contact == null
                       ? tr('Add contact')
                       : tr('Edit contact'),
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+                  style: Theme.of(context).textTheme.titleLarge
+                      ?.copyWith(fontWeight: FontWeight.w800),
                 ),
                 const SizedBox(height: 18),
                 TextFormField(
@@ -4500,9 +4517,8 @@ class _AccountDialogState extends State<AccountDialog> {
                     widget.account == null
                         ? tr('Add WebRTC account')
                         : tr('Edit WebRTC account'),
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: Theme.of(context).textTheme.titleLarge
+                        ?.copyWith(fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 20),
                   Wrap(
@@ -4788,9 +4804,8 @@ class PanelTitle extends StatelessWidget {
         Expanded(
           child: Text(
             title,
-            style: Theme.of(
-              context,
-            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+            style: Theme.of(context).textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.w700),
           ),
         ),
         ?action,
@@ -4834,17 +4849,15 @@ class EmptyState extends StatelessWidget {
           Text(
             title,
             textAlign: TextAlign.center,
-            style: Theme.of(
-              context,
-            ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+            style: Theme.of(context).textTheme.titleSmall
+                ?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 4),
           Text(
             message,
             textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: colorScheme.onSurfaceVariant,
-            ),
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: colorScheme.onSurfaceVariant),
           ),
           if (actionLabel != null && onAction != null) ...[
             const SizedBox(height: 14),
@@ -4911,9 +4924,8 @@ class InfoRow extends StatelessWidget {
           Expanded(
             child: Text(
               value,
-              style: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(fontWeight: FontWeight.w600),
             ),
           ),
         ],
