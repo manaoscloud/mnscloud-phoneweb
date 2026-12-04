@@ -376,7 +376,10 @@ class _AccessLanguageButton extends StatelessWidget {
       initialValue: accessLocale.value?.toLanguageTag() ?? 'auto',
       onSelected: setAccessLocale,
       itemBuilder: (_) => [
-        PopupMenuItem(value: 'auto', child: Text(s.t('system'))),
+        PopupMenuItem(
+          value: 'auto',
+          child: Text(AccessStrings.systemOptionLabel()),
+        ),
         const PopupMenuItem(value: 'pt-BR', child: Text('Português (BR)')),
         const PopupMenuItem(value: 'en-US', child: Text('English (US)')),
         const PopupMenuItem(value: 'es-ES', child: Text('Español (ES)')),

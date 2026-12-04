@@ -12,10 +12,34 @@ class AccessStrings {
   /// Language of the access screen: the one chosen there, else the device's.
   factory AccessStrings.current() {
     final chosen = accessLocale.value?.languageCode;
-    final device = PlatformDispatcher.instance.locale.languageCode;
-    final code = chosen ?? device;
-    return AccessStrings(const {'en', 'es'}.contains(code) ? code : 'pt');
+    return AccessStrings(_supported(chosen ?? deviceLanguage()));
   }
+
+  /// Language code of the device, as the browser/system reports it.
+  static String deviceLanguage() =>
+      debugDeviceLanguage ?? PlatformDispatcher.instance.locale.languageCode;
+
+  /// Replaces the device language in tests.
+  @visibleForTesting
+  static String? debugDeviceLanguage;
+
+  static String _supported(String code) =>
+      const {'en', 'es'}.contains(code) ? code : 'pt';
+
+  /// Label of the automatic language option: "System" in the current UI
+  /// language plus the language the device resolves to, such as
+  /// "Sistema (Português)" or "System (English)".
+  static String systemOptionLabel() {
+    final s = AccessStrings.current();
+    final name = _languageNames[_supported(deviceLanguage())];
+    return '${s.t('system')} ($name)';
+  }
+
+  static const Map<String, String> _languageNames = {
+    'pt': 'Português',
+    'en': 'English',
+    'es': 'Español',
+  };
 
   final String lang;
 
@@ -39,11 +63,7 @@ class AccessStrings {
 
   static const Map<String, Map<String, String>> _strings = {
     'language': {'pt': 'Idioma', 'en': 'Language', 'es': 'Idioma'},
-    'system': {
-      'pt': 'Idioma do sistema',
-      'en': 'System language',
-      'es': 'Idioma del sistema',
-    },
+    'system': {'pt': 'Sistema', 'en': 'System', 'es': 'Sistema'},
     'eyebrow': {
       'pt': 'Acesso ao telefone',
       'en': 'Phone access',
