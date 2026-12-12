@@ -28,6 +28,11 @@ import 'src/version/runtime_version.dart';
 import 'src/voip/phoneweb_voip_controller.dart';
 import 'src/pwa/install_app_button.dart';
 
+/// Embedded in the MNSCloud App phone dock (`?embed=app`): the App frame already shows the
+/// title and window controls, so PhoneWeb uses a compact header and dialer brand.
+final bool phoneWebEmbedded =
+    kIsWeb && Uri.base.queryParameters['embed'] == 'app';
+
 void main() {
   // A new language (access screen or Settings) redraws every screen at once.
   accessLocale.addListener(_rebuildAllScreens);
@@ -1233,6 +1238,7 @@ class MobilePhoneShell extends StatelessWidget {
         onBackspace: onBackspace,
         onClear: onClear,
         onCall: onCall,
+        onSetupAccount: () => _showAccountsSheet(context),
       ),
       MobileContactsView(
         contacts: contacts,
@@ -1530,9 +1536,12 @@ class MobileTopBar extends StatelessWidget {
     };
     final colorScheme = Theme.of(context).colorScheme;
 
+    final textTheme = Theme.of(context).textTheme;
     return Container(
-      height: 82,
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      height: phoneWebEmbedded ? 60 : 82,
+      padding: phoneWebEmbedded
+          ? const EdgeInsets.fromLTRB(8, 4, 8, 4)
+          : const EdgeInsets.fromLTRB(16, 8, 16, 8),
       decoration: BoxDecoration(
         color: colorScheme.surface,
         border: Border(bottom: BorderSide(color: colorScheme.outlineVariant)),
@@ -1544,7 +1553,7 @@ class MobileTopBar extends StatelessWidget {
             children: [
               IconButton(
                 onPressed: onAccounts,
-                icon: const Icon(Icons.menu, size: 32),
+                icon: Icon(Icons.menu, size: phoneWebEmbedded ? 26 : 32),
               ),
               if (accountCount == 0)
                 const Positioned(
@@ -1567,7 +1576,9 @@ class MobileTopBar extends StatelessWidget {
                   statusLabel,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.titleLarge,
+                  style: phoneWebEmbedded
+                      ? textTheme.titleMedium
+                      : textTheme.titleLarge,
                 ),
                 Text(
                   currentAccount == null
@@ -1575,8 +1586,11 @@ class MobileTopBar extends StatelessWidget {
                       : currentAccount.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodyLarge
-                      ?.copyWith(color: colorScheme.onSurfaceVariant),
+                  style:
+                      (phoneWebEmbedded
+                              ? textTheme.bodyMedium
+                              : textTheme.bodyLarge)
+                          ?.copyWith(color: colorScheme.onSurfaceVariant),
                 ),
               ],
             ),
@@ -1609,6 +1623,7 @@ class MobileDialerView extends StatelessWidget {
     required this.onBackspace,
     required this.onClear,
     required this.onCall,
+    this.onSetupAccount,
     super.key,
   });
 
@@ -1619,6 +1634,9 @@ class MobileDialerView extends StatelessWidget {
   final VoidCallback onBackspace;
   final VoidCallback onClear;
   final VoidCallback onCall;
+
+  /// Opens the account list; shown as the empty-state action when there is no account.
+  final VoidCallback? onSetupAccount;
 
   @override
   Widget build(BuildContext context) {
@@ -1633,18 +1651,20 @@ class MobileDialerView extends StatelessWidget {
       builder: (context, constraints) {
         final availableHeight = constraints.maxHeight;
         final tightHeight = availableHeight < 520;
+        // Embedded in the App dock: smaller brand, same dial keys.
+        final compactBrand = tightHeight || phoneWebEmbedded;
         final compactHeight = availableHeight < 640;
         final callButtonSize = tightHeight
             ? 48.0
             : compactHeight
             ? 56.0
             : 66.0;
-        final brandIconSize = tightHeight
+        final brandIconSize = compactBrand
             ? 34.0
             : compactHeight
             ? 50.0
             : 76.0;
-        final brandFontSize = tightHeight
+        final brandFontSize = compactBrand
             ? 22.0
             : compactHeight
             ? 28.0
@@ -1702,7 +1722,56 @@ class MobileDialerView extends StatelessWidget {
                   padding: EdgeInsets.all(contentPadding),
                   child: AnimatedSwitcher(
                     duration: const Duration(milliseconds: 180),
-                    child: dialNumber.isEmpty
+                    child:
+                        dialNumber.isEmpty &&
+                            selectedAccount == null &&
+                            onSetupAccount != null
+                        ? FittedBox(
+                            key: const ValueKey('noAccount'),
+                            fit: BoxFit.scaleDown,
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 320),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.phone_disabled_outlined,
+                                    size: brandIconSize,
+                                    color: colorScheme.onSurfaceVariant,
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    tr('No phone account on this device'),
+                                    textAlign: TextAlign.center,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleMedium,
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    tr(
+                                      'Add a WebRTC account or ask your administrator for an extension.',
+                                    ),
+                                    textAlign: TextAlign.center,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodyMedium
+                                        ?.copyWith(
+                                          color: colorScheme.onSurfaceVariant,
+                                        ),
+                                  ),
+                                  const SizedBox(height: 12),
+                                  FilledButton.tonalIcon(
+                                    key: const Key('setupAccount'),
+                                    onPressed: onSetupAccount,
+                                    icon: const Icon(Icons.add_call),
+                                    label: Text(tr('Set up account')),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          )
+                        : dialNumber.isEmpty
                         ? Column(
                             key: const ValueKey('brand'),
                             mainAxisSize: MainAxisSize.min,
