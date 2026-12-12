@@ -16,6 +16,7 @@ import 'src/bridge/phone_bridge_transport.dart';
 import 'src/bridge/voip_bridge_host.dart';
 import 'src/brand/brand.dart';
 import 'src/contacts/native_contacts_repository.dart';
+import 'src/embed/embed_mode.dart';
 import 'src/contacts/phone_contact.dart';
 import 'src/i18n/phoneweb_strings.dart';
 import 'src/session/mnscloud_session_api.dart';
@@ -27,11 +28,6 @@ import 'src/version/app_update_notice.dart';
 import 'src/version/runtime_version.dart';
 import 'src/voip/phoneweb_voip_controller.dart';
 import 'src/pwa/install_app_button.dart';
-
-/// Embedded in the MNSCloud App phone dock (`?embed=app`): the App frame already shows the
-/// title and window controls, so PhoneWeb uses a compact header and dialer brand.
-final bool phoneWebEmbedded =
-    kIsWeb && Uri.base.queryParameters['embed'] == 'app';
 
 void main() {
   // A new language (access screen or Settings) redraws every screen at once.
@@ -160,7 +156,7 @@ class _PhoneWebHomePageState extends State<PhoneWebHomePage> {
 
   /// The web shows the access screen until the user signs in or continues
   /// without an account; never inside the App dock (`?embed=app`).
-  final bool _accessGate = kIsWeb && Uri.base.queryParameters['embed'] != 'app';
+  final bool _accessGate = kIsWeb && !phoneWebEmbedded;
   bool _accessReady = false;
   bool _accessSkipped = false;
 
