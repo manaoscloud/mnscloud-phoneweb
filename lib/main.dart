@@ -1614,19 +1614,36 @@ class MobileTopBar extends StatelessWidget {
   }
 }
 
-/// Dialer empty state when no account exists: what to do and the account setup action.
-class DialerNoAccount extends StatelessWidget {
-  const DialerNoAccount({
-    required this.iconSize,
-    required this.onSetupAccount,
+class MobileDialerView extends StatelessWidget {
+  const MobileDialerView({
+    required this.dialNumber,
+    required this.voip,
+    required this.selectedAccount,
+    required this.onAppend,
+    required this.onBackspace,
+    required this.onClear,
+    required this.onCall,
+    this.onSetupAccount,
     super.key,
   });
 
-  final double iconSize;
-  final VoidCallback onSetupAccount;
+  final String dialNumber;
+  final PhoneWebVoipController voip;
+  final WebRtcAccount? selectedAccount;
+  final ValueChanged<String> onAppend;
+  final VoidCallback onBackspace;
+  final VoidCallback onClear;
+  final VoidCallback onCall;
 
-  @override
-  Widget build(BuildContext context) {
+  /// Opens the account list; shown as the empty-state action when there is no account.
+  final VoidCallback? onSetupAccount;
+
+  /// Empty state when no account exists: what to do and the account setup action.
+  Widget _noAccount(
+    BuildContext context,
+    double iconSize,
+    VoidCallback onSetupAccount,
+  ) {
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
     return FittedBox(
@@ -1661,31 +1678,6 @@ class DialerNoAccount extends StatelessWidget {
       ),
     );
   }
-}
-
-class MobileDialerView extends StatelessWidget {
-  const MobileDialerView({
-    required this.dialNumber,
-    required this.voip,
-    required this.selectedAccount,
-    required this.onAppend,
-    required this.onBackspace,
-    required this.onClear,
-    required this.onCall,
-    this.onSetupAccount,
-    super.key,
-  });
-
-  final String dialNumber;
-  final PhoneWebVoipController voip;
-  final WebRtcAccount? selectedAccount;
-  final ValueChanged<String> onAppend;
-  final VoidCallback onBackspace;
-  final VoidCallback onClear;
-  final VoidCallback onCall;
-
-  /// Opens the account list; shown as the empty-state action when there is no account.
-  final VoidCallback? onSetupAccount;
 
   @override
   Widget build(BuildContext context) {
@@ -1775,10 +1767,13 @@ class MobileDialerView extends StatelessWidget {
                         dialNumber.isEmpty &&
                             selectedAccount == null &&
                             onSetupAccount != null
-                        ? DialerNoAccount(
+                        ? KeyedSubtree(
                             key: const ValueKey('noAccount'),
-                            iconSize: brandIconSize,
-                            onSetupAccount: onSetupAccount!,
+                            child: _noAccount(
+                              context,
+                              brandIconSize,
+                              onSetupAccount!,
+                            ),
                           )
                         : dialNumber.isEmpty
                         ? Column(
