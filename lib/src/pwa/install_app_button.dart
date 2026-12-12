@@ -1,6 +1,6 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../embed/embed_mode.dart';
 import '../i18n/phoneweb_strings.dart';
 import 'pwa.dart';
 
@@ -20,7 +20,7 @@ class InstallAppButton extends StatefulWidget {
 class _InstallAppButtonState extends State<InstallAppButton> {
   PwaInstallState _state = pwaInstallState();
 
-  static final bool _embedded = kIsWeb && Uri.base.queryParameters['embed'] == 'app';
+  static final bool _embedded = phoneWebEmbedded;
 
   @override
   void initState() {

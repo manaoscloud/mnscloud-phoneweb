@@ -108,6 +108,10 @@ const Map<String, List<String>> _translations = {
     'Adicione uma conta de um provedor WSS para começar a fazer chamadas.',
     'Agregue una cuenta de un proveedor WSS para empezar a hacer llamadas.',
   ],
+  'Add a WebRTC account or ask your administrator for an extension.': [
+    'Adicione uma conta WebRTC ou peça um ramal ao administrador.',
+    'Agregue una cuenta WebRTC o pida una extensión al administrador.',
+  ],
   'Add account': ['Adicionar conta', 'Agregar cuenta'],
   'Add contact': ['Adicionar contato', 'Agregar contacto'],
   'Add contacts to dial faster.': [
@@ -299,6 +303,10 @@ const Map<String, List<String>> _translations = {
   'No': ['Não', 'No'],
   'No WebRTC accounts': ['Nenhuma conta WebRTC', 'Ninguna cuenta WebRTC'],
   'No account': ['Nenhuma conta', 'Ninguna cuenta'],
+  'No phone account on this device': [
+    'Nenhuma conta de telefone neste dispositivo',
+    'Ninguna cuenta de teléfono en este dispositivo',
+  ],
   'No accounts found': [
     'Nenhuma conta encontrada',
     'Ninguna cuenta encontrada',
@@ -448,6 +456,7 @@ const Map<String, List<String>> _translations = {
     'Sessão válida até {date}',
     'Sesión válida hasta {date}',
   ],
+  'Set up account': ['Configurar conta', 'Configurar cuenta'],
   'Settings': ['Configurações', 'Configuración'],
   'Shared': ['Compartilhada', 'Compartida'],
   'Show password': ['Mostrar senha', 'Mostrar contraseña'],
