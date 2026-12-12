@@ -1614,6 +1614,55 @@ class MobileTopBar extends StatelessWidget {
   }
 }
 
+/// Dialer empty state when no account exists: what to do and the account setup action.
+class DialerNoAccount extends StatelessWidget {
+  const DialerNoAccount({
+    required this.iconSize,
+    required this.onSetupAccount,
+    super.key,
+  });
+
+  final double iconSize;
+  final VoidCallback onSetupAccount;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 320),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 8,
+          children: [
+            Icon(Icons.phone_disabled_outlined, size: iconSize, color: muted),
+            Text(
+              tr('No phone account on this device'),
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleMedium,
+            ),
+            Text(
+              tr(
+                'Add a WebRTC account or ask your administrator for an extension.',
+              ),
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(color: muted),
+            ),
+            FilledButton.tonalIcon(
+              key: const Key('setupAccount'),
+              onPressed: onSetupAccount,
+              icon: const Icon(Icons.add_call),
+              label: Text(tr('Set up account')),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class MobileDialerView extends StatelessWidget {
   const MobileDialerView({
     required this.dialNumber,
@@ -1726,50 +1775,10 @@ class MobileDialerView extends StatelessWidget {
                         dialNumber.isEmpty &&
                             selectedAccount == null &&
                             onSetupAccount != null
-                        ? FittedBox(
+                        ? DialerNoAccount(
                             key: const ValueKey('noAccount'),
-                            fit: BoxFit.scaleDown,
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 320),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.phone_disabled_outlined,
-                                    size: brandIconSize,
-                                    color: colorScheme.onSurfaceVariant,
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Text(
-                                    tr('No phone account on this device'),
-                                    textAlign: TextAlign.center,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleMedium,
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    tr(
-                                      'Add a WebRTC account or ask your administrator for an extension.',
-                                    ),
-                                    textAlign: TextAlign.center,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodyMedium
-                                        ?.copyWith(
-                                          color: colorScheme.onSurfaceVariant,
-                                        ),
-                                  ),
-                                  const SizedBox(height: 12),
-                                  FilledButton.tonalIcon(
-                                    key: const Key('setupAccount'),
-                                    onPressed: onSetupAccount,
-                                    icon: const Icon(Icons.add_call),
-                                    label: Text(tr('Set up account')),
-                                  ),
-                                ],
-                              ),
-                            ),
+                            iconSize: brandIconSize,
+                            onSetupAccount: onSetupAccount!,
                           )
                         : dialNumber.isEmpty
                         ? Column(
